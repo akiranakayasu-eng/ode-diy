@@ -1,5 +1,7 @@
 # ODE-DIY — 自作の Art-Net / sACN → DMX512 ノード
 
+日本語 | [English](#english)
+
 Art-Net と sACN（E1.31）を LAN で受けて DMX512 を出す、手作りの照明用ノード（「箱」）。照明操作ソフト miseru の画面を本体に内蔵し、ブラウザから WebSocket で照明を動かせる。
 
 A DIY Art-Net / sACN to DMX512 node with a built-in web UI (miseru) over HTTP/WebSocket.
@@ -46,3 +48,48 @@ A DIY Art-Net / sACN to DMX512 node with a built-in web UI (miseru) over HTTP/We
 ## 注意
 
 個人の手作りの記録です。動作は保証しません。商用の DMX 機器と同じ安全基準での試験はしていません。
+
+---
+
+## English
+
+**ODE-DIY: a DIY Art-Net / sACN to DMX512 node.** A hand-made lighting node (the "box") that receives Art-Net and sACN (E1.31) on a LAN and outputs DMX512. It embeds the screen of the lighting app miseru, so lights can be operated from a browser over WebSocket.
+
+### Revisions
+
+| Rev | MCU | Status | Location |
+|---|---|---|---|
+| rev A | STM32F407VGT6 + LAN8742A (wired LAN) | A board was made and one hand-assembled unit works. The firmware running on the real unit is v0.3.0; the firmware in this repository is v0.3.6 (v0.3.1 and later are verified only on the test build for Linux) | [hardware/revA](hardware/revA/) |
+| rev B | ESP32-S3-WROOM-1-N16R8 + W5500 (Wi-Fi and wired together) | **Work in progress.** Schematic and PCB of the main board and the top board (none ordered yet, still being revised; versions are in each README). Firmware to come | [hardware/revB](hardware/revB/) |
+
+### Folders
+
+- `hardware/revA/ode_main/`: rev A KiCad project, Gerbers (JLCPCB 4-layer), parts list, review and bring-up records
+- `hardware/revA/case/`: case plates (top and bottom, made from board material)
+- `hardware/revB/ode_main/`, `ode_top/`: rev B main and top board schematics and PCBs, case dimension model, concept, inspection records
+- `firmware/`: firmware, split into the device-independent part (`app/`) and per-device parts (`port/stm32/`, and `port/host/` for trying on Linux). rev B will add `port/esp32/`. Build, flash and test instructions: [firmware/README.md](firmware/README.md)
+- `docs/websocket-spec.md`: WebSocket and lock specification between miseru and the box (Japanese)
+- `tools/`: small test tools (e.g. sending sACN)
+
+### What it does (rev A, firmware v0.3.6)
+
+- Receives Art-Net 4 (ArtPoll / ArtDmx) and sACN and outputs one DMX universe
+- Embeds the miseru UI (replaceable). Operated over WebSocket, with a single sender locked in
+- `/setup` changes the PIN and replaces the UI (only for 10 minutes after holding the LOCK button SW2 for 3 s). Holding SW2 for 10 s enters USB DFU firmware-update mode (**not verified on real hardware**)
+- Defaults: IP 192.168.1.223, mask 255.255.255.0, PIN 1234 (reset with the on-board button). If your home LAN is 192.168.1.x, connect directly to the PC or make sure the addresses do not collide
+
+### Board picture
+
+See the rev A PCB 3D view above (`docs/img/ode-diy_revA_pcb.jpg`).
+
+### License
+
+- Boards and case (`hardware/`): [CERN-OHL-P-2.0](LICENSE-HARDWARE). Attribution: [hardware/NOTICE](hardware/NOTICE)
+- Specification document (`docs/websocket-spec.md`): [MIT](LICENSE-FIRMWARE). Board pictures (`docs/img/`): [CERN-OHL-P-2.0](LICENSE-HARDWARE) (attribution in [hardware/NOTICE](hardware/NOTICE))
+- Firmware, tools and scripts (`firmware/`, `tools/`, `*.py` and `*.sh` in `hardware/`): [MIT](LICENSE-FIRMWARE)
+- Bundled third-party items (under their own licenses): lwIP (BSD-3-Clause, `firmware/vendor/lwip/COPYING`); CMSIS and STM32F4 device files (Apache-2.0, `firmware/vendor/cmsis/LICENSE.txt`, `firmware/vendor/cmsis_f4/LICENSE.md`; `firmware/port/stm32/startup_stm32f407xx.s` and `system_stm32f4xx.c` are also STMicroelectronics, Apache-2.0); `firmware/app/assets_gen.c` is miseru's built UI (see the public miseru LICENSE) and includes React (MIT) etc.; KiCad standard library symbols and footprints (CC-BY-SA 4.0, with a design-use exception)
+- ENTTEC and ODE are trademarks of ENTTEC. This project is not affiliated with ENTTEC
+
+### Notice
+
+This is a personal, hand-made record. No warranty of operation. It has not been tested to the safety standards of commercial DMX equipment.
